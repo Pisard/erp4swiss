@@ -29,6 +29,11 @@ frappe.ui.form.on("Payment Entry", {
 		erp4swiss_set_default_mode_of_payment(frm);
 	},
 
+	company(frm) {
+		// The company may be chosen after the form opened.
+		erp4swiss_set_default_mode_of_payment(frm);
+	},
+
 	after_save(frm) {
 		// Runs after every save; only a saved draft is submitted, so this never loops.
 		if (frm.doc.docstatus !== 0 || !frm.perm?.[0]?.submit) return;
@@ -38,8 +43,10 @@ frappe.ui.form.on("Payment Entry", {
 
 function erp4swiss_set_default_mode_of_payment(frm) {
 	if (!frm.is_new() || frm.doc.mode_of_payment || !frm.doc.company) return;
-	if (frm.__erp4swiss_mode_checked) return;
-	frm.__erp4swiss_mode_checked = true;
+	// Frappe reuses the same form for every new Payment Entry: check once per record and company.
+	const key = frm.doc.name + "|" + frm.doc.company;
+	if (frm.__erp4swiss_mode_checked === key) return;
+	frm.__erp4swiss_mode_checked = key;
 
 	frappe.call({
 		method: "erp4swiss.payment_entry.get_default_mode_of_payment",
