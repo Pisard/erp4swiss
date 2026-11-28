@@ -101,6 +101,9 @@ doctype_js = {
 
 # before_install = "erp4swiss.install.before_install"
 # after_install = "erp4swiss.install.after_install"
+after_install = "erp4swiss.install.after_install"
+# "Traite bancaire" (Bank Draft) payment method with the company bank account.
+after_migrate = "erp4swiss.install.after_migrate"
 
 # Uninstallation
 # ------------

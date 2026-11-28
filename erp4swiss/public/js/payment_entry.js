@@ -2,7 +2,8 @@
 // 1. "Chèque/N° de Référence" and its date are optional. Empty values are filled on save
 //    (reference = payment entry number, date = posting date).
 // 2. New payments get "Traite bancaire" (Bank Draft) as payment method by default.
-// 3. "Enregistrer" saves AND submits (validates) the payment in one click.
+// 3. The "Save" button is labelled "Save & Submit" ("Enregistrer & Valider") and saves AND
+//    submits (validates) the payment in one click.
 
 const ERP4SWISS_OPTIONAL_FIELDS = ["reference_no", "reference_date"];
 
@@ -19,7 +20,12 @@ frappe.ui.form.on("Payment Entry", {
 		};
 	},
 
+	onload(frm) {
+		erp4swiss_relabel_save_button(frm);
+	},
+
 	refresh(frm) {
+		erp4swiss_relabel_save_button(frm);
 		erp4swiss_set_default_mode_of_payment(frm);
 	},
 
@@ -59,4 +65,20 @@ function erp4swiss_submit_now(frm) {
 			}
 		});
 	});
+}
+
+function erp4swiss_relabel_save_button(frm) {
+	// Frappe's toolbar sets the "Save" button again whenever the form changes, so the
+	// label is adjusted each time it is set - for this Payment Entry form only.
+	if (!frm.page || frm.page.__erp4swiss_relabel) return;
+	frm.page.__erp4swiss_relabel = true;
+
+	const set_primary_action = frm.page.set_primary_action.bind(frm.page);
+	frm.page.set_primary_action = function (label, click, icon, working_label) {
+		if (label === __("Save") && frm.doc?.docstatus === 0 && frm.perm?.[0]?.submit) {
+			label = __("Save") + " & " + __("Submit");
+		}
+		return set_primary_action(label, click, icon, working_label);
+	};
+	frm.toolbar?.set_primary_action?.(true);
 }
