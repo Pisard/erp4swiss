@@ -52,8 +52,16 @@ function erp4swiss_set_default_mode_of_payment(frm) {
 		method: "erp4swiss.payment_entry.get_default_mode_of_payment",
 		args: { company: frm.doc.company },
 		callback(r) {
-			if (r.message && frm.is_new() && !frm.doc.mode_of_payment) {
-				frm.set_value("mode_of_payment", r.message);
+			const d = r.message;
+			if (!d || !frm.is_new() || frm.doc.mode_of_payment) return;
+			if (d.has_account) {
+				// ERPNext also fills the bank account linked to this payment method.
+				frm.set_value("mode_of_payment", d.mode);
+			} else {
+				// No account for this company in the payment method: show the method
+				// without ERPNext's account lookup (which would raise an error).
+				frm.doc.mode_of_payment = d.mode;
+				frm.refresh_field("mode_of_payment");
 			}
 		},
 	});
