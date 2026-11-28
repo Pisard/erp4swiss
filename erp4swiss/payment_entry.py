@@ -20,7 +20,7 @@ def fill_bank_reference(doc, method=None):
 def get_default_mode_of_payment(company: str) -> str | None:
 	"""The default payment method, only if it is enabled and has a bank/cash account for
 	this company (ERPNext needs that account as soon as the method is selected)."""
-	for mode in DEFAULT_MODE_OF_PAYMENT:
+	for mode in find_default_modes_of_payment():
 		if not frappe.db.get_value("Mode of Payment", mode, "enabled"):
 			continue
 		if frappe.db.get_value(
@@ -28,3 +28,14 @@ def get_default_mode_of_payment(company: str) -> str | None:
 		):
 			return mode
 	return None
+
+
+def find_default_modes_of_payment() -> list[str]:
+	"""Existing records matching DEFAULT_MODE_OF_PAYMENT, with their exact names as stored
+	(e.g. "Traite Bancaire" - the database ignores upper/lower case when searching)."""
+	names = []
+	for candidate in DEFAULT_MODE_OF_PAYMENT:
+		name = frappe.db.exists("Mode of Payment", candidate)
+		if name and name not in names:
+			names.append(name)
+	return names

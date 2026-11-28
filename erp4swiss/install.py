@@ -1,6 +1,6 @@
 import frappe
 
-from erp4swiss.payment_entry import DEFAULT_MODE_OF_PAYMENT
+from erp4swiss.payment_entry import find_default_modes_of_payment
 
 
 def after_install():
@@ -15,7 +15,8 @@ def ensure_default_mode_of_payment():
 	"""Make sure the payment method "Traite bancaire" (Bank Draft) exists and has a bank
 	account for every company. An existing method is reused, never renamed or re-enabled,
 	and accounts that are already set are never changed."""
-	mode = next((m for m in DEFAULT_MODE_OF_PAYMENT if frappe.db.exists("Mode of Payment", m)), None)
+	existing = find_default_modes_of_payment()
+	mode = existing[0] if existing else None
 
 	if not mode:
 		# ERPNext names this method in the site language when it is set up.
