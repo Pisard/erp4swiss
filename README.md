@@ -14,6 +14,7 @@ ERPNext customisations for Switzerland.
 | Email footer | `erp4swiss/templates/emails/email_footer.html` | "Sent via ERP4SWISS" instead of "Sent via ERPNext"; no read-tracking image |
 | Payment Entry reference optional | `erp4swiss/payment_entry.py`, `erp4swiss/public/js/payment_entry.js`, `fixtures/property_setter.json` | "Chèque/N° de Référence" and its date no longer mandatory; filled automatically (entry number / posting date) when empty |
 | Payment Entry: default method + one-click | `erp4swiss/public/js/payment_entry.js`, `erp4swiss/payment_entry.py`, `erp4swiss/install.py` | New payments get "Traite bancaire" (Bank Draft) by default (created/linked to the company bank account on migrate if missing); button "Save & Submit" / "Enregistrer & Valider" saves and submits in one click |
+| Line annotations | `fixtures/custom_field.json`, `print_format/qr_sales_invoice/` | Column "Annotation" in the item table of Quotation, Sales Order, Delivery Note and Sales Invoice (copied along when one is made from another). On the invoice it prints as a bold, underlined heading above that line (e.g. "ZONE N°1", "Pièce 1"). Print only: no effect on totals, VAT or the QR bill |
 | A4 QR slip | `erp4swiss/overrides/qr_bill.py` | The QR slip page made by `swiss_accounting_software` is set to A4 (it is drawn as US Letter) |
 
 ### Requirements
